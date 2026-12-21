@@ -1,5 +1,5 @@
 from datetime import date
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, Query
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from sqlalchemy import select, func, case, or_
@@ -151,6 +151,7 @@ def category(db, uid, key):
 
 @app.get("/islemler", response_model=list[s.EntryOut])
 def entries(
+    response: Response,
     db: DB,
     uid: Owner,
     baslangic: date | None = None,
@@ -176,11 +177,13 @@ def entries(
         q = q.where(Entry.kategori_id == kategoriId)
     if tur:
         q = q.where(Category.tur == tur)
-    return db.scalars(
+    rows = db.scalars(
         q.order_by(Entry.tarih.desc(), Entry.id.desc())
         .offset((sayfa - 1) * boyut)
-        .limit(boyut)
+        .limit(boyut + 1)
     ).all()
+    response.headers["X-Has-Next"] = "1" if len(rows) > boyut else "0"
+    return rows[:boyut]
 
 
 def check_entry(db, uid, data):

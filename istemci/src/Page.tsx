@@ -194,7 +194,9 @@ function Bar({ item: c, idx }: { item: Part; idx: number }) {
           <div style={{ width: Math.min(100, pct) + "%", background: color }} />
         </div>
       </div>
-      <b style={{ color }}>%{pct.toLocaleString("tr-TR", {maximumFractionDigits: 1})}</b>
+      <b style={{ color }}>
+        %{pct.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}
+      </b>
     </div>
   );
 }
@@ -293,6 +295,7 @@ export default function Page({ path, title }: { path: string; title: string }) {
   }
   const { data, error } = useData(
     async () => {
+      let hasNext = false;
       const [accounts, cats, entries, budgets, report, stats] =
         await Promise.all([
           admin ? [] : api<Account[]>("hesaplar"),
@@ -300,6 +303,11 @@ export default function Page({ path, title }: { path: string; title: string }) {
           home || transactions
             ? api<Entry[]>(
                 "islemler?" + (home ? range + "&boyut=5" : params.toString()),
+                "GET",
+                undefined,
+                (headers) => {
+                  hasNext = headers.get("X-Has-Next") === "1";
+                },
               )
             : [],
           budget ? api<Budget[]>("butceler?ay=" + month) : [],
@@ -310,7 +318,7 @@ export default function Page({ path, title }: { path: string; title: string }) {
               )
             : null,
         ]);
-      return { accounts, cats, entries, budgets, report, stats };
+      return { accounts, cats, entries, budgets, report, stats, hasNext };
     },
     params.toString() + "#" + version,
   );
@@ -473,7 +481,7 @@ export default function Page({ path, title }: { path: string; title: string }) {
                   </button>
                   {page}. sayfa
                   <button
-                    disabled={data.entries.length < 10}
+                    disabled={!data.hasNext}
                     onClick={() => turn(page + 1)}
                   >
                     Sonraki
@@ -579,4 +587,3 @@ export default function Page({ path, title }: { path: string; title: string }) {
     </>
   );
 }
-

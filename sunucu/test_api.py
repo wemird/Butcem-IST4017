@@ -127,6 +127,8 @@ def test_report():
 
 
 def test_filters():
+    assert client.get("/islemler?boyut=1", headers=a).headers["X-Has-Next"] == "1"
+    assert client.get("/islemler?boyut=1", headers=b).headers["X-Has-Next"] == "0"
     assert client.get("/islemler?tur=gelir", headers=b).json() == []
     assert client.get("/islemler?sayfa=2&boyut=1", headers=b).json() == []
     assert client.get(f"/islemler?hesapId={aid}", headers=a).status_code == 404

@@ -80,6 +80,7 @@ export async function api<T>(
   path: string,
   method = "GET",
   data?: object,
+  onHeaders?: (headers: Headers) => void,
 ): Promise<T> {
   const token = localStorage.getItem("token");
   const form = data instanceof URLSearchParams;
@@ -102,6 +103,7 @@ export async function api<T>(
         : "Girdiğiniz alanları ve tutar sınırlarını kontrol edin.",
     );
   }
+  onHeaders?.(res.headers);
   return result;
 }
 export function useData<T>(load: () => Promise<T>, key: string) {
